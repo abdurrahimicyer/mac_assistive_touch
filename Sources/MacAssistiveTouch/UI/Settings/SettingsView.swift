@@ -10,11 +10,14 @@ public struct SettingsView: View {
     @ObservedObject private var userProfile = UserProfileService.shared
     @ObservedObject private var launchService = LaunchAtLoginService.shared
     @ObservedObject private var pomodoro = PomodoroService.shared
+    @ObservedObject private var orbGestures = OrbGestureService.shared
 
     // Gerçek Ayarlar (AppStorage & UserDefaults)
     @AppStorage("OrbDimmedOpacity") private var orbDimmedOpacity: Double = 0.35
     @AppStorage("EnableMagneticSnap") private var enableMagneticSnap: Bool = true
     @AppStorage("EnableEdgeAutoHide") private var enableEdgeAutoHide: Bool = true
+    @AppStorage(OrbGlyph.symbolKey) private var orbIconSymbol: String = ""
+    @State private var isShowingOrbIconPopover: Bool = false
 
     // Sağ Kolon Aktif Sekme (0: Buton & Hareketler, 1: Tercihler, 2: Hakkında)
     @State private var inspectorTab: Int = 0
@@ -644,16 +647,12 @@ public struct SettingsView: View {
                 )
                 .shadow(color: Color.black.opacity(0.3), radius: 6, x: 0, y: 3)
 
-            // İç İkili Minimalist Halka
-            ZStack {
-                Circle()
-                    .stroke(isDark ? Color.white.opacity(0.9) : Color.black.opacity(0.9), lineWidth: 2)
-                    .frame(width: 22, height: 22)
-
-                Circle()
-                    .stroke(isDark ? Color.white.opacity(0.9) : Color.black.opacity(0.9), lineWidth: 2)
-                    .frame(width: 10, height: 10)
-            }
+            // İç İkon (Yüzen butonla aynı)
+            OrbGlyph(
+                symbol: orbIconSymbol,
+                color: isDark ? Color.white.opacity(0.9) : Color.black.opacity(0.9),
+                scale: 0.92
+            )
         }
     }
 
@@ -769,6 +768,52 @@ public struct SettingsView: View {
                 .tracking(0.5)
 
             VStack(spacing: 12) {
+                // Buton İkonu Seçici
+                HStack(spacing: 10) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .fill(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.05))
+                            .frame(width: 32, height: 32)
+                        OrbGlyph(
+                            symbol: orbIconSymbol,
+                            color: isDark ? .white : .black,
+                            scale: 0.7
+                        )
+                    }
+
+                    Text(lang.tr("orb_icon"))
+                        .font(.system(size: 12, weight: .medium))
+
+                    Spacer()
+
+                    if !orbIconSymbol.isEmpty {
+                        Button(lang.tr("orb_icon_reset")) {
+                            orbIconSymbol = ""
+                        }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+                    }
+
+                    Button(lang.tr("orb_icon_change")) {
+                        isShowingOrbIconPopover = true
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.blue)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Color.blue.opacity(0.12))
+                    .clipShape(Capsule())
+                    .popover(isPresented: $isShowingOrbIconPopover, arrowEdge: .leading) {
+                        IconPickerView(selectedIcon: $orbIconSymbol) { _ in
+                            isShowingOrbIconPopover = false
+                        }
+                    }
+                }
+
+                Divider().background(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+
                 // Rölanti Şeffaflığı Slider
                 VStack(spacing: 6) {
                     HStack {
@@ -883,9 +928,12 @@ public struct SettingsView: View {
                 .tracking(0.5)
 
             VStack(spacing: 8) {
-                gestureInfoRow(action: lang.tr("gesture_single_click_short"), desc: lang.tr("gesture_single_click_desc_short"), icon: "hand.tap.fill")
-                gestureInfoRow(action: lang.tr("gesture_double_click"), desc: lang.tr("gesture_double_click_desc"), icon: "camera.fill")
-                gestureInfoRow(action: lang.tr("gesture_long_press"), desc: lang.tr("gesture_long_press_desc"), icon: "lock.fill")
+                gesturePickerRow(gesture: .singleTap, title: lang.tr("gesture_single_click_short"), icon: "hand.tap.fill")
+                gesturePickerRow(gesture: .doubleTap, title: lang.tr("gesture_double_click"), icon: "hand.tap")
+                gesturePickerRow(gesture: .longPress, title: lang.tr("gesture_long_press"), icon: "hand.point.up.left.fill")
+
+                Divider().background(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.04))
+
                 gestureInfoRow(action: lang.tr("gesture_drag_short"), desc: lang.tr("gesture_drag_desc_short"), icon: "arrow.up.and.down.and.arrow.left.and.right")
                 gestureInfoRow(action: lang.tr("gesture_shortcut"), desc: "⌥ Option + Space", icon: "keyboard.fill")
             }
@@ -897,6 +945,80 @@ public struct SettingsView: View {
                     .stroke(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06), lineWidth: 1)
             )
         }
+    }
+
+    // Jest → Eylem seçici (tek tık / çift tık / uzun basış)
+    // Not: Picker(.menu) en uzun seçeneğe göre genişleyip 320pt sütunu taşırıyordu;
+    // bu yüzden etiketi kırpılan, genişliği sınırlı bir Menu kullanılır.
+    private func gesturePickerRow(gesture: OrbGesture, title: String, icon: String) -> some View {
+        let current = orbGestures.action(for: gesture)
+        let groups = categoryVM.groups.filter { !$0.items.isEmpty }
+
+        return HStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.blue)
+                .frame(width: 18)
+
+            Text(title)
+                .font(.system(size: 11, weight: .bold))
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+
+            Spacer(minLength: 8)
+
+            Menu {
+                ForEach(OrbGestureAction.builtIn, id: \.rawValue) { action in
+                    Button {
+                        orbGestures.setAction(action, for: gesture)
+                    } label: {
+                        Label(lang.tr(action.titleKey), systemImage: action.icon)
+                    }
+                }
+
+                if !groups.isEmpty {
+                    Divider()
+                    Menu {
+                        ForEach(groups) { group in
+                            Menu {
+                                ForEach(group.items) { item in
+                                    Button(item.name) {
+                                        orbGestures.setAction(.launchApp(item.id), for: gesture)
+                                    }
+                                }
+                            } label: {
+                                Label(group.name, systemImage: group.icon)
+                            }
+                        }
+                    } label: {
+                        Label(lang.tr("gesture_action_open_app_menu"), systemImage: "app.fill")
+                    }
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: current.icon)
+                        .font(.system(size: 10, weight: .semibold))
+                    Text(gestureActionTitle(current))
+                        .font(.system(size: 11, weight: .medium))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.visible)
+            .frame(maxWidth: 150, alignment: .trailing)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func gestureActionTitle(_ action: OrbGestureAction) -> String {
+        if case .launchApp(let id) = action {
+            guard let item = categoryVM.groups.flatMap(\.items).first(where: { $0.id == id }) else {
+                return lang.tr("gesture_action_missing_app")
+            }
+            return String(format: lang.tr("gesture_action_launch_app"), item.name)
+        }
+        return lang.tr(action.titleKey)
     }
 
     private func gestureInfoRow(action: String, desc: String, icon: String) -> some View {

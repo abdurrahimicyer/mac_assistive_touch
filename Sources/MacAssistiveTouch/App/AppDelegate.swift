@@ -115,6 +115,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.orbViewModel?.isMenuPresented = false
         }
 
+        // Dışarı tıklama / Esc ile kapanmada da orb'un menü durumunu sıfırla
+        hub.onDidDismiss = { [weak self] in
+            self?.orbViewModel?.isMenuPresented = false
+        }
+
         // Varsayılan başlangıç konumu: Ekranın sağ kenarı, dikeyde ortalanmış
         if let screen = NSScreen.main ?? NSScreen.screens.first {
             let visibleFrame = screen.visibleFrame

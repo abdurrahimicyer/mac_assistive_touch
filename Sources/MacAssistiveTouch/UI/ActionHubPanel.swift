@@ -16,6 +16,9 @@ public final class ActionHubPanel: NSPanel, NSWindowDelegate {
 
     private let spacingFromOrb: CGFloat = 14
 
+    /// Panel hangi yoldan kapanırsa kapansın (dışarı tık, Esc, orb) çağrılır.
+    public var onDidDismiss: (() -> Void)?
+
     public init(viewModel: ActionHubViewModel) {
         self.viewModel = viewModel
 
@@ -81,6 +84,7 @@ public final class ActionHubPanel: NSPanel, NSWindowDelegate {
 
     public func dismissPanel() {
         removeClickOutsideMonitors()
+        onDidDismiss?()
 
         NSAnimationContext.runAnimationGroup({ context in
             context.duration = 0.16

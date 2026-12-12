@@ -100,9 +100,9 @@ public struct AppearanceSettingsView: View {
 
                         // Toggles
                         Toggle(lang.tr("orb_edge_snap"), isOn: Binding(
-                            get: { UserDefaults.standard.bool(forKey: "EnableAutoHide") },
+                            get: { (UserDefaults.standard.object(forKey: OrbViewModel.autoHideKey) as? Bool ?? true) },
                             set: {
-                                UserDefaults.standard.set($0, forKey: "EnableAutoHide")
+                                UserDefaults.standard.set($0, forKey: OrbViewModel.autoHideKey)
                                 NotificationCenter.default.post(name: .autoHidePreferenceChanged, object: nil)
                             }
                         ))
