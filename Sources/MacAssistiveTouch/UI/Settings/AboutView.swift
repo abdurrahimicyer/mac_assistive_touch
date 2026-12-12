@@ -30,7 +30,7 @@ public struct AboutView: View {
                             .font(.system(size: 22, weight: .bold, design: .rounded))
 
                         HStack(spacing: 8) {
-                            Text(lang.tr("about_version"))
+                            Text(String(format: lang.tr("about_version"), AppInfo.version))
                                 .font(.system(size: 11, weight: .semibold, design: .monospaced))
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 3)

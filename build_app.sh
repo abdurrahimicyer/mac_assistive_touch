@@ -44,9 +44,9 @@ cat << 'EOF' > "$CONTENTS_DIR/Info.plist"
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.2.0</string>
+    <string>1.3.0</string>
     <key>CFBundleVersion</key>
-    <string>3</string>
+    <string>4</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSUIElement</key>
@@ -62,7 +62,7 @@ echo "🔏 Signing $APP_DIR..."
 codesign --force --deep --sign - "$APP_DIR"
 echo "✅ Successfully created $APP_DIR"
 
-VERSION="1.2.0"
+VERSION="1.3.0"
 
 # DMG oluştur (Drag & Drop /Applications sembolik bağı ile)
 DMG_NAME="MacAssistiveTouch-v${VERSION}.dmg"

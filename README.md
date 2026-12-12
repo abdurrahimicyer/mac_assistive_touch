@@ -74,8 +74,8 @@ Mac Assistive Touch is engineered from the ground up with pure native macOS fram
 ## Download & Installation
 
 ### Pre-built Release
-- **DMG Installer (Recommended):** Download [**MacAssistiveTouch-v1.2.0.dmg**](https://github.com/abdurrahimicyer/mac_assistive_touch/releases) and drag **Mac Assistive Touch** to your **Applications** folder.
-- **ZIP Package:** Download [**MacAssistiveTouch-v1.2.0.zip**](https://github.com/abdurrahimicyer/mac_assistive_touch/releases), extract, and move `MacAssistiveTouch.app` to your `/Applications` directory.
+- **DMG Installer (Recommended):** Download [**MacAssistiveTouch-v1.3.0.dmg**](https://github.com/abdurrahimicyer/mac_assistive_touch/releases) and drag **Mac Assistive Touch** to your **Applications** folder.
+- **ZIP Package:** Download [**MacAssistiveTouch-v1.3.0.zip**](https://github.com/abdurrahimicyer/mac_assistive_touch/releases), extract, and move `MacAssistiveTouch.app` to your `/Applications` directory.
 
 > **Note on macOS Gatekeeper:**  
 > Since this is an open-source community release, right-click `MacAssistiveTouch.app` and select **Open** on initial launch, or execute:
