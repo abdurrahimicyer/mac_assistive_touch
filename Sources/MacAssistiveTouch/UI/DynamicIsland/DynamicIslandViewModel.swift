@@ -29,19 +29,37 @@ public final class DynamicIslandViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
+    public func resolveMainScreen() -> NSScreen? {
+        // Öncelikle fiziksel çentiği olan dahili ekranı (MacBook) seç; yoksa birincil ana ekranı (screens.first) kullan.
+        // NSScreen.main aktif pencerenin olduğu ekranı döndürdüğü için çoklu monitörde adanın diğer ekranlara zıplamasına neden olur.
+        if let notchedScreen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) {
+            return notchedScreen
+        }
+        return NSScreen.screens.first
+    }
+
     public func updateScreenGeometry() {
-        guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
+        guard let screen = resolveMainScreen() else { return }
         let topInset = screen.safeAreaInsets.top
-        self.hasNotch = topInset > 0
-        self.notchHeight = topInset > 0 ? topInset : 38
+        let newHasNotch = topInset > 0
+        let newNotchHeight: CGFloat = topInset > 0 ? topInset : 38
+        var newNotchWidth: CGFloat = 220
 
         if let leftArea = screen.auxiliaryTopLeftArea, let rightArea = screen.auxiliaryTopRightArea {
             let width = rightArea.minX - leftArea.maxX
             if width > 50 {
-                self.notchWidth = width
+                newNotchWidth = width
             }
-        } else if topInset > 0 {
-            self.notchWidth = 220
+        }
+
+        if self.hasNotch != newHasNotch {
+            self.hasNotch = newHasNotch
+        }
+        if self.notchHeight != newNotchHeight {
+            self.notchHeight = newNotchHeight
+        }
+        if self.notchWidth != newNotchWidth {
+            self.notchWidth = newNotchWidth
         }
     }
 

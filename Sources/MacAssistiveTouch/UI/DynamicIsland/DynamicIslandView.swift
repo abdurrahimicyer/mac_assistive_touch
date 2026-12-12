@@ -139,7 +139,7 @@ public struct DynamicIslandView: View {
                     y: 4
                 )
             } else {
-                Color.clear
+                Color.black.opacity(0.01)
             }
         }
     }
@@ -166,7 +166,7 @@ public struct DynamicIslandView: View {
                         y: 4
                     )
             } else {
-                Color.clear
+                Color.black.opacity(0.01)
             }
         }
     }

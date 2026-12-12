@@ -112,7 +112,7 @@ public final class PomodoroService: ObservableObject {
         if UserDefaults.standard.object(forKey: dynamicIslandEnabledKey) != nil {
             self.isDynamicIslandEnabled = UserDefaults.standard.bool(forKey: dynamicIslandEnabledKey)
         } else {
-            self.isDynamicIslandEnabled = false
+            self.isDynamicIslandEnabled = true
         }
 
         if UserDefaults.standard.object(forKey: dynamicIslandAutoHideKey) != nil {

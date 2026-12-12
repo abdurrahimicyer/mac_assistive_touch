@@ -130,8 +130,13 @@ public final class DynamicIslandPanel: NSPanel {
         }
     }
 
+    override public func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        return frameRect
+    }
+
     public func targetFrame() -> NSRect {
-        guard let screen = NSScreen.main ?? NSScreen.screens.first else {
+        viewModel.updateScreenGeometry()
+        guard let screen = viewModel.resolveMainScreen() else {
             return NSRect(x: 100, y: 800, width: 350, height: 45)
         }
 
@@ -145,7 +150,8 @@ public final class DynamicIslandPanel: NSPanel {
     }
 
     public func prepareForExpansion() {
-        guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
+        viewModel.updateScreenGeometry()
+        guard let screen = viewModel.resolveMainScreen() else { return }
         let frame = expandedHUDFrame(screen: screen)
         self.setFrame(frame, display: true)
     }
